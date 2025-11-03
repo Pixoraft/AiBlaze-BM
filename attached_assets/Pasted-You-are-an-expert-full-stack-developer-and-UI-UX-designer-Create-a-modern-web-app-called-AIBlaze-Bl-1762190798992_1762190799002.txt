@@ -1,0 +1,204 @@
+You are an expert full-stack developer and UI/UX designer.
+Create a modern web app called AIBlaze Blogging System v2.0 — a personal AI-powered assistant for manually creating and managing SEO-optimized blogs using ChatGPT, Perplexity, and Gemini.
+
+The app must NOT automate any external website — instead, it will generate structured prompts and guide the user step-by-step.
+All user data and records must be stored in Supabase.
+
+🧠 PURPOSE
+
+Help the user (Vivek) generate 2 blogs daily using AI tools —
+by providing ready-to-copy prompts and converting AI responses into clean .json blog files ready for GitHub upload.
+
+⚙️ CORE FEATURES
+1️⃣ Dashboard Page
+
+Header: “Welcome back, Vivek 👋 — Let’s build your AI Empire today.”
+
+Show:
+
+Daily goal → 2 Blogs
+
+Today’s progress (0/2 → updates as steps complete)
+
+Buttons:
+
+“Start New Blog”
+
+“View All Blogs”
+
+Motivation line:
+“Consistency beats everything. Let’s make magic today 💜”
+
+2️⃣ Step-by-Step Blog Workflow
+🧩 Step 1: ChatGPT Topic Prompt
+
+Input: user enters keyword/niche (default: “AI + Money”)
+
+App generates a detailed ChatGPT prompt like:
+
+“Give me 5 trending and valuable blog topics in the ‘AI + Money’ niche for Indian creators and freelancers that have high SEO potential and engagement.”
+
+Show prompt box + “Copy & Open ChatGPT” button (copies to clipboard and opens chat URL in new tab)
+
+Save record to Supabase:
+
+{ "step": "chatgpt_topic_prompt", "keyword": "AI + Money", "date": "2025-11-03" }
+
+🤖 Step 2: Perplexity Blog Prompt
+
+User pastes their chosen topic → app generates detailed Perplexity prompt like:
+
+“Write a detailed, fact-checked, SEO-optimized blog article (1500+ words) on the topic '[TOPIC]'.
+Include Title, Meta Description, 4–6 H2s, 2 case studies, 3 sources, and 3 Gemini image prompts (each with white bottom background to hide watermark).
+End with JSON metadata including slug, read_time, and SEO keywords.”
+
+Show editable prompt with “Copy & Open Perplexity” button.
+
+Save record in Supabase:
+
+{ "step": "perplexity_blog_prompt", "topic": "How Students Can Use AI to Make ₹10,000/Month", "date": "..." }
+
+🎨 Step 3: Gemini Image Prompt
+
+App extracts or generates 3 clean image prompts from previous data:
+
+Hero Image
+
+Infographic / Process
+
+Thumbnail
+(All must include “bottom white background to hide watermark”)
+
+Button: “Copy & Open Gemini”
+
+Save in Supabase:
+{ "step": "gemini_image_prompt", "topic": "...", "status": "done" }
+
+💾 Step 4: Final Blog Builder
+
+User manually pastes Perplexity’s article output here.
+
+App will:
+
+Parse and structure blog data into .json format
+
+Auto-generate:
+
+slug from title
+
+created_at date
+
+read_time estimate
+
+Display JSON preview
+
+Button: “Download Blog JSON”
+
+Example output file:
+/blogs/2025-11-03-how-students-can-use-ai-to-make-10000-month.json
+
+🧩 SUPABASE STRUCTURE
+
+Table 1: steps
+| id | step_name | topic | keyword | status | created_at |
+
+Table 2: blogs
+| id | title | slug | meta_description | content_json | image_prompt | blog_url | created_at | status |
+
+Every step and blog creation must save to Supabase automatically.
+
+🧠 JSON FORMAT (Final Blog)
+
+Each blog file must export in this exact format:
+
+{
+  "title": "How Students Can Use AI to Make ₹10,000/Month",
+  "slug": "how-students-can-use-ai-to-make-10000-month",
+  "meta_description": "Learn how students in India can earn ₹10,000/month using AI tools, freelancing, and automation.",
+  "created_at": "2025-11-03",
+  "read_time": "7 min",
+  "tags": ["AI", "freelancing", "students", "money"],
+  "hero_image_url": "https://yourcdn.com/ai-students-banner.png",
+  "image_prompt": "Create a clean, white-bottom AI-themed blog hero image showing students using technology.",
+  "content": [
+    { "heading": "Introduction", "body": "AI has opened new earning paths for students..." },
+    { "heading": "Top 5 Ways to Earn", "body": "1. AI Writing 2. YouTube Automation..." },
+    { "heading": "Conclusion", "body": "Students can easily reach ₹10k/month with AI." }
+  ],
+  "sources": [
+    {"title": "OpenAI Blog", "url": "https://openai.com/blog"},
+    {"title": "Google AI Research", "url": "https://ai.google/research"}
+  ],
+  "seo_keywords": ["AI for students", "earn money with AI", "AI tools India"],
+  "status": "uploaded"
+}
+
+🎨 DESIGN STYLE
+
+Dark + neon gradient theme (purple, blue, black)
+
+Glassmorphic cards
+
+Step transitions with smooth fade & progress bar (Step 1 → 4)
+
+Each card shows a glowing outline when active
+
+“Copy Prompt” buttons have glowing hover effects
+
+📊 RECORDS PAGE
+
+Shows all blog entries with:
+
+Date
+
+Title
+
+Status (in progress / uploaded)
+
+Buttons:
+
+“View JSON”
+
+“Download JSON”
+
+“Mark Uploaded”
+
+💬 TOASTS & FEEDBACK
+
+“Prompt Copied to Clipboard ✅”
+
+“Blog JSON Generated ✅”
+
+“Saved to Supabase 💾”
+
+⚙️ SETTINGS PAGE
+
+Fields for ChatGPT URL, Perplexity URL, Gemini URL (default saved in .env)
+
+Field for Supabase URL + API key
+
+Theme toggle (dark/light)
+
+💾 TECHNOLOGY RULES
+
+Store all secrets in .env
+
+Connect to Supabase (insert, update, select)
+
+No API calls to AI services — only prompt generation and manual copy workflow.
+
+Must run locally (python3 app.py or npm run dev), Replit compatible.
+
+🚀 FINAL GOAL
+
+When user finishes a blog:
+
+JSON auto-downloads
+
+Dashboard updates progress
+
+Message:
+
+“Nice work Vivek! Another step toward your AI blogging empire 🚀”
+
+End of Prompt
