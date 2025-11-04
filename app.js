@@ -592,7 +592,13 @@ async function downloadBlogJSON(blogData) {
         blogData = JSON.parse(blogData);
     }
     
-    const filename = `${blogData.id}.json`;
+    const titleSlug = (blogData.title || 'blog')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    const uniqueNumber = Date.now();
+    const filename = `${titleSlug}-${uniqueNumber}.json`;
+    
     const blob = new Blob([JSON.stringify(blogData, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
