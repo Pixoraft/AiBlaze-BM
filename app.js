@@ -352,23 +352,36 @@ async function generatePerplexityPrompt() {
     
     const prompt = `Write a detailed, fact-checked, SEO-optimized blog article (1500+ words) on the topic "${topic}".
 
-Include the following structure:
-- Catchy Title (SEO-friendly)
-- Meta Description (150-160 characters)
-- Introduction (hook the reader)
-- 4-6 Main Sections with H2 headings
+Write in a conversational, engaging tone for Indian creators and freelancers. Make it practical and actionable.
+
+Include:
+- 4-6 Main Sections with H2 and H3 headings
 - 2 Real-world case studies or examples
-- 3 Credible sources with links
+- Lists, bold text, and italic text for better readability
 - Conclusion with actionable takeaways
-- 3 Image prompts for: Hero Image, Infographic/Process, and Thumbnail (each must include "white bottom background to hide watermark")
 
-At the end, provide JSON metadata with:
-- slug (URL-friendly)
-- read_time (estimated)
-- seo_keywords (5-7 keywords)
-- tags (3-5 tags)
+IMPORTANT: At the end, provide the complete blog data in this EXACT JSON format:
 
-Write in a conversational, engaging tone for Indian audience. Make it practical and actionable.`;
+{
+  "slug": "url-friendly-slug-here",
+  "title": "Your SEO-Friendly Blog Title",
+  "excerpt": "A compelling 2-3 sentence summary that makes people want to read more",
+  "content": "<h2>First Heading</h2><p>Your content here with HTML formatting. Use <strong>bold</strong> and <em>italic</em> tags.</p><h2>Second Heading</h2><p>More content...</p><ul><li>List item 1</li><li>List item 2</li></ul>",
+  "author": "AIBlaze Team",
+  "category": "AI Tools",
+  "readTime": 7,
+  "featured": 1,
+  "publishedAt": "2025-11-04"
+}
+
+Make sure:
+- "content" field contains ALL blog text as HTML (with <h2>, <h3>, <p>, <ul>, <li>, <strong>, <em> tags)
+- "excerpt" is engaging and SEO-friendly
+- "readTime" is estimated in minutes
+- "featured" is 1 for featured posts, 0 for regular
+- "publishedAt" is today's date
+
+Provide ONLY the JSON at the very end, after writing the full article.`;
     
     const promptDisplay = document.getElementById('prompt-display');
     promptDisplay.innerHTML = `
@@ -477,14 +490,24 @@ function renderStep4(container) {
         <div class="card active">
             <h3>Step 4: Build Final Blog JSON</h3>
             <p style="color: var(--text-secondary); margin: 1rem 0;">
-                Paste the blog content from Perplexity to generate the final JSON file.
+                Paste the JSON data from Perplexity and provide your image URL to generate the final blog file.
             </p>
             
             <div class="form-group">
-                <label class="form-label">Paste Blog Content from Perplexity</label>
-                <textarea class="form-textarea" id="blog-content" 
-                          placeholder="Paste the complete blog article here..."
-                          style="min-height: 300px;">${AppState.workflowData.blogContent}</textarea>
+                <label class="form-label">Paste JSON Data from Perplexity</label>
+                <textarea class="form-textarea" id="blog-json" 
+                          placeholder='Paste the JSON object from Perplexity here... { "slug": "...", "title": "...", ... }'
+                          style="min-height: 200px;">${AppState.workflowData.blogContent}</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Image URL (from Gemini)</label>
+                <input type="text" class="form-input" id="image-url" 
+                       value="${AppState.workflowData.imageUrl || ''}"
+                       placeholder="/generated_images/your_image_name.png">
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                    Example: /generated_images/ai-money-blog.png
+                </p>
             </div>
             
             <div id="json-preview"></div>
@@ -502,63 +525,49 @@ function renderStep4(container) {
 }
 
 async function generateBlogJSON() {
-    const content = document.getElementById('blog-content').value;
-    AppState.workflowData.blogContent = content;
+    const jsonInput = document.getElementById('blog-json').value;
+    const imageUrl = document.getElementById('image-url').value;
     
-    if (!content.trim()) {
-        showToast('Please paste the blog content first!', 'error');
+    if (!jsonInput.trim()) {
+        showToast('Please paste the JSON data from Perplexity first!', 'error');
         return;
     }
     
-    // Parse content (simplified - in real app would be more sophisticated)
-    const lines = content.split('\n').filter(l => l.trim());
-    const title = AppState.workflowData.topic || lines[0] || 'Untitled Blog';
-    const slug = generateSlug(title);
-    const readTime = estimateReadTime(content);
-    
-    // Extract sections (simplified)
-    const contentSections = [];
-    let currentHeading = 'Introduction';
-    let currentBody = '';
-    
-    for (const line of lines) {
-        if (line.startsWith('#') || line.match(/^[A-Z][^.!?]*$/)) {
-            if (currentBody) {
-                contentSections.push({
-                    heading: currentHeading,
-                    body: currentBody.trim()
-                });
-            }
-            currentHeading = line.replace(/^#+\s*/, '');
-            currentBody = '';
-        } else {
-            currentBody += line + ' ';
-        }
+    if (!imageUrl.trim()) {
+        showToast('Please provide the image URL!', 'error');
+        return;
     }
     
-    if (currentBody) {
-        contentSections.push({
-            heading: currentHeading,
-            body: currentBody.trim()
-        });
+    let perplexityData;
+    try {
+        // Try to parse the JSON from Perplexity
+        perplexityData = JSON.parse(jsonInput);
+    } catch (error) {
+        showToast('Invalid JSON format! Please paste valid JSON from Perplexity.', 'error');
+        console.error('JSON parse error:', error);
+        return;
     }
     
+    // Save to state
+    AppState.workflowData.blogContent = jsonInput;
+    AppState.workflowData.imageUrl = imageUrl;
+    
+    // Generate unique blog ID
+    const blogId = 'blog-' + String(Date.now()).slice(-6);
+    
+    // Create the final blog data in your required format
     const blogData = {
-        title: title,
-        slug: slug,
-        meta_description: `Learn about ${title}. A comprehensive guide with actionable insights.`,
-        created_at: getCurrentDate(),
-        read_time: readTime,
-        tags: ['AI', 'blogging', 'productivity'],
-        hero_image_url: 'https://placeholder.com/hero.png',
-        image_prompt: AppState.workflowData.imagePrompts[0] || '',
-        content: contentSections,
-        sources: [
-            {title: 'Research Source 1', url: 'https://example.com'},
-            {title: 'Research Source 2', url: 'https://example.com'}
-        ],
-        seo_keywords: ['AI', 'blogging', 'content creation', 'SEO'],
-        status: 'ready'
+        id: blogId,
+        slug: perplexityData.slug || generateSlug(perplexityData.title || 'untitled'),
+        title: perplexityData.title || 'Untitled Blog',
+        excerpt: perplexityData.excerpt || 'No excerpt provided',
+        content: perplexityData.content || '<p>No content provided</p>',
+        author: perplexityData.author || 'AIBlaze Team',
+        category: perplexityData.category || 'AI Tools',
+        imagePath: imageUrl,
+        readTime: perplexityData.readTime || 7,
+        featured: perplexityData.featured !== undefined ? perplexityData.featured : 1,
+        publishedAt: perplexityData.publishedAt || getCurrentDate()
     };
     
     const jsonPreview = document.getElementById('json-preview');
@@ -583,7 +592,7 @@ async function downloadBlogJSON(blogData) {
         blogData = JSON.parse(blogData);
     }
     
-    const filename = `${blogData.created_at}-${blogData.slug}.json`;
+    const filename = `${blogData.id}.json`;
     const blob = new Blob([JSON.stringify(blogData, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -603,10 +612,10 @@ async function saveBlogToSupabase(blogData) {
     await supabase.insert('blogs', {
         title: blogData.title,
         slug: blogData.slug,
-        meta_description: blogData.meta_description,
+        meta_description: blogData.excerpt,
         content_json: blogData,
-        image_prompt: blogData.image_prompt,
-        created_at: blogData.created_at,
+        image_prompt: blogData.imagePath,
+        created_at: blogData.publishedAt,
         status: 'ready'
     });
     
@@ -621,6 +630,7 @@ async function saveBlogToSupabase(blogData) {
             topic: '',
             imagePrompts: [],
             blogContent: '',
+            imageUrl: '',
             currentBlogId: null
         };
         navigateTo('dashboard');
