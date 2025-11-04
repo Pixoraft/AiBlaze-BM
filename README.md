@@ -205,7 +205,7 @@ MIT License - Feel free to use and modify
 
 ## 🙏 Credits
 
-Built for **Vivek** by Replit Agent  
+Built by **Vivek Rawat**   
 Powered by **Supabase**, **ChatGPT**, **Perplexity**, and **Gemini**
 
 ---
